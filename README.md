@@ -1,31 +1,40 @@
-# Painel — launcher para central multimídia
+# Painel: offline launcher for Android car head units
 
-Tela inicial offline para central Android 1280×800: atalhos do lado do motorista, relógio, velocidade pelo GPS, mídia com capa e controles, clima opcional e modo noturno.
+[![Build APK](https://github.com/mikaelopes/autolauncher/actions/workflows/build.yml/badge.svg)](https://github.com/mikaelopes/autolauncher/actions/workflows/build.yml)
 
-## Gerar o APK pelo GitHub (sem instalar nada)
+A replacement home screen for cheap Android head units (1280×800). Stock launchers on these units are slow and cluttered, so I built my own for my car.
 
-1. Crie um repositório novo no GitHub (pode ser privado).
-2. Na página do repositório, clique em **Add file → Upload files** e arraste **todo o conteúdo** desta pasta (incluindo a pasta `.github`).
-   - Se a pasta `.github` não subir (alguns sistemas escondem pastas que começam com ponto), crie o arquivo pela web: **Add file → Create new file**, nome `.github/workflows/build.yml`, e cole o conteúdo do arquivo.
-3. Faça o commit. O build começa sozinho na aba **Actions** (leva uns 4–6 minutos).
-4. Quando ficar verde, abra a execução e baixe **Painel-apk** em *Artifacts*. Dentro do zip está o `Painel.apk`.
+## Features
 
-## Gerar pelo Android Studio
+- Driver-side shortcuts (tap to open, long-press to swap or rename)
+- Clock, GPS speed and an optional speed alert
+- Media card with album art and playback controls (via notification access)
+- Offline map with pre-downloaded tiles (MapLibre)
+- Weather that caches the last value for 6 hours when the unit is offline
+- Night mode with automatic dimming based on sunrise/sunset, calculated locally
+- Editable layout: move blocks, flip sides, pick an accent color
 
-Abra a pasta no Android Studio e use **Build → Build APK(s)**.
+## Stack
 
-## Instalar na central
+Kotlin · Jetpack Compose · MapLibre · OkHttp · Gradle (KTS) · GitHub Actions
 
-1. Copie o `Painel.apk` para um pendrive e instale pelo gerenciador de arquivos da central (pode pedir para liberar "fontes desconhecidas").
-2. Aperte o botão Home e escolha **Painel** como padrão. Se não perguntar, procure em Configurações → Apps → Apps padrão → App de tela inicial. Algumas centrais chinesas escondem isso nas configurações de fábrica (senha comum: 8888, 1234 ou 0000).
-3. Na primeira abertura, libere:
-   - **Localização** (para a velocidade).
-   - **Acesso a notificações** — toque no card de mídia (para capa e controles).
-   - **Modificar configurações do sistema** — só se ativar "Baixar brilho à noite" em Ajustes.
+## How it ships
 
-## Uso
+Every push builds a signed APK in GitHub Actions:
 
-- **Toque** num atalho para abrir o app. **Segure** para trocar o app ou renomear.
-- **Segure o EQ** para escolher qual app de equalizador ele abre.
-- **Ajustes**: editar layout (trocar blocos de lugar e inverter lados), cor de destaque, fundo, modo noturno, brilho noturno, alerta de velocidade e mostrar/ocultar mídia.
-- O clima só aparece se a central tiver internet em algum momento (ex.: roteador do celular). Sem internet, mostra o último valor salvo por até 6 horas.
+1. The signing key is restored from repository secrets (`PAINEL_KEYSTORE_B64`, `PAINEL_KEYSTORE_PASSWORD`). No key material is committed.
+2. The build fails with readable `::error` annotations, so failures show up straight in the Actions UI.
+3. The job checks the signature and version with `apksigner`/`aapt` before publishing.
+4. Pushes to `main` publish a GitHub Release. The head unit installs the latest version directly from `releases/latest/download/Painel.apk`.
+
+## Build locally
+
+```bash
+export PAINEL_KEYSTORE=/path/to/painel-release.keystore   # optional; uses the debug key if unset
+export PAINEL_KEYSTORE_PASSWORD=...
+./gradlew assembleDebug
+```
+
+## Install on the head unit
+
+Step-by-step guide (Portuguese): [docs/INSTALACAO.md](docs/INSTALACAO.md)

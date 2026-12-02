@@ -16,23 +16,31 @@ android {
         versionName = "1.29"
     }
 
-    // Chave fixa: assim cada APK novo atualiza por cima do anterior sem desinstalar.
+    // Fixed signing key so every new APK installs over the previous one.
+    // The keystore is never committed: CI decodes it from the PAINEL_KEYSTORE_B64 secret.
+    // Locally, point PAINEL_KEYSTORE at your copy (or leave it unset to use the debug key).
+    val keystorePath = System.getenv("PAINEL_KEYSTORE")
+    val keystorePassword = System.getenv("PAINEL_KEYSTORE_PASSWORD")
+    val hasKeystore = !keystorePath.isNullOrBlank() && !keystorePassword.isNullOrBlank()
+
     signingConfigs {
-        create("painel") {
-            storeFile = file("painel.keystore")
-            storePassword = "painel123"
-            keyAlias = "painel"
-            keyPassword = "painel123"
+        if (hasKeystore) {
+            create("painel") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = "painel"
+                keyPassword = keystorePassword
+            }
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("painel")
+            if (hasKeystore) signingConfig = signingConfigs.getByName("painel")
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("painel")
+            if (hasKeystore) signingConfig = signingConfigs.getByName("painel")
         }
     }
 
